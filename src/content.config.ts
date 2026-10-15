@@ -61,7 +61,7 @@ const testimonials = defineCollection({
   schema: z.object({
     name: z.string(),
     date: z.string(),
-    rating: z.number().min(1).max(5),
+    rating: z.number().min(1).max(5).optional(),
   }),
 });
 
