@@ -1,0 +1,62 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import Container from "../components/ui/Container.astro";
+import { getCollection } from "astro:content";
+
+const pageCollection = await getCollection("pageBook");
+const page = pageCollection[0]?.data;
+---
+
+<PageLayout
+  title={page?.metaTitle ?? "Book | Millie The Hut"}
+  description={page?.metaDescription ?? "Check availability and make a booking enquiry for Millie The Hut — luxury shepherd's hut glamping in the Welsh Marches."}
+>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <section class="booking-page" aria-labelledby="booking-heading">
+    <Container>
+      <div data-reveal="slide-up">
+        <h1 class="page-header__title" id="booking-heading">{page?.pageTitle ?? "Booking Enquiry"}</h1>
+        <p class="page-header__desc">{page?.pageDescription ?? "Please check our availability calendar, and make a booking enquiry using the form below."}</p>
+      </div>
+
+      <div
+        class="booking-widget"
+        data-glampdesk-widget
+        data-owner="52b1f949-4a8b-4e28-a361-c44eb1ef7187"
+        data-mode="calendar"
+        data-property="3d00d1da-2863-4e95-b31e-cee8e63e3b5d"
+      ></div>
+      <script src="https://booking.glampingwebdesign.com/glampdesk-embed.js" defer is:inline></script>
+    </Container>
+  </section>
+</PageLayout>
+
+<style>
+  .booking-page {
+    padding: var(--space-5xl) 0 var(--section-padding);
+    background: var(--color-bg-white);
+  }
+
+  .page-header__title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 70px);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.1;
+    margin-bottom: var(--space-md);
+  }
+
+  .page-header__desc {
+    font-family: var(--font-sans);
+    font-size: clamp(18px, 2.5vw, 25px);
+    color: var(--color-text-muted);
+    max-width: 48ch;
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .booking-widget {
+    margin-top: calc(var(--section-padding) / 2);
+  }
+</style>
