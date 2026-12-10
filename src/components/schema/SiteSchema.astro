@@ -1,0 +1,120 @@
+---
+import { getCollection } from "astro:content";
+
+interface Props {
+  canonicalUrl: string;
+  title: string;
+  description: string;
+  image?: string;
+  article?: { headline: string; section: string };
+  pageDetails?: Record<string, unknown>;
+}
+
+const { canonicalUrl, title, description, image, article, pageDetails } = Astro.props;
+const url = new URL(canonicalUrl);
+const home = new URL("/", url).href;
+const path = url.pathname;
+const [{ data: site }] = await getCollection("siteSettings");
+const siteRef = { "@id": home + "#website" };
+const businessRef = { "@id": home + "#lodging" };
+const pageRef = { "@id": canonicalUrl + "#webpage" };
+const breadcrumbRef = { "@id": canonicalUrl + "#breadcrumb" };
+const isHome = path === "/";
+const isProperty = isHome || path === "/the-hut/";
+
+const pageTypes: Record<string, string> = {
+  "/blog/": "CollectionPage",
+  "/gallery/": "ImageGallery",
+  "/contact/": "ContactPage",
+  "/your-hosts/": "AboutPage",
+};
+const pageName = article?.headline ?? title.split(" | ")[0];
+const business: Record<string, unknown> = {
+  ...businessRef,
+  "@type": isProperty ? "VacationRental" : "Organization",
+  name: site.name,
+  url: home,
+};
+if (isProperty) {
+  const photos = (await getCollection("gallery")).sort((a, b) => a.data.order - b.data.order);
+  Object.assign(business, {
+    identifier: "millie-the-hut",
+    description: site.description,
+    image: photos.map(({ data }) => new URL(data.image, home).href),
+    telephone: site.phone,
+    email: site.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.streetAddress,
+      addressLocality: site.addressLocality,
+      addressRegion: site.addressRegion,
+      postalCode: site.addressPostalCode,
+      addressCountry: site.addressCountry,
+    },
+    latitude: site.geoLatitude,
+    longitude: site.geoLongitude,
+    checkinTime: site.checkinTime,
+    checkoutTime: site.checkoutTime,
+    containsPlace: {
+      "@type": "Accommodation",
+      occupancy: { "@type": "QuantitativeValue", value: 2 },
+      bed: { "@type": "BedDetails", typeOfBed: "Double", numberOfBeds: 1 },
+      numberOfBathroomsTotal: 1,
+      petsAllowed: false,
+      amenityFeature: [
+        { "@type": "LocationFeatureSpecification", name: "wifi", value: false },
+        { "@type": "LocationFeatureSpecification", name: "kitchen", value: true },
+        { "@type": "LocationFeatureSpecification", name: "fireplace", value: true },
+        { "@type": "LocationFeatureSpecification", name: "outdoorGrill", value: true },
+        { "@type": "LocationFeatureSpecification", name: "childFriendly", value: false },
+        { "@type": "LocationFeatureSpecification", name: "instantBookable", value: false },
+      ],
+    },
+    sameAs: [site.instagramUrl, site.facebookUrl].filter(Boolean),
+  });
+}
+
+const page: Record<string, unknown> = {
+  ...pageRef,
+  "@type": pageTypes[path] ?? "WebPage",
+  name: pageName,
+  url: canonicalUrl,
+  description,
+  inLanguage: "en-GB",
+  isPartOf: siteRef,
+  publisher: businessRef,
+  ...(isHome ? {} : { breadcrumb: breadcrumbRef }),
+  ...(isProperty ? { mainEntity: businessRef } : {}),
+  ...(!path.startsWith("/blog/") ? { about: businessRef } : {}),
+  ...(image ? { image } : {}),
+  ...pageDetails,
+};
+
+const graph: Record<string, unknown>[] = [
+  { ...siteRef, "@type": "WebSite", url: home, name: site.name, inLanguage: "en-GB", publisher: businessRef },
+  business,
+  page,
+];
+
+if (!isHome) {
+  const trail = [{ name: "Home", item: home }];
+  if (article) trail.push({ name: "Blog", item: new URL("/blog/", home).href });
+  trail.push({ name: pageName, item: canonicalUrl });
+  graph.push({
+    ...breadcrumbRef, "@type": "BreadcrumbList",
+    itemListElement: trail.map((step, index) => ({ "@type": "ListItem", position: index + 1, ...step })),
+  });
+}
+
+if (article) {
+  const articleRef = { "@id": canonicalUrl + "#article" };
+  page.mainEntity = articleRef;
+  graph.push({
+    ...articleRef, "@type": "BlogPosting", headline: article.headline, description, image,
+    url: canonicalUrl, articleSection: article.section, inLanguage: "en-GB",
+    mainEntityOfPage: pageRef, author: businessRef, publisher: businessRef,
+    isPartOf: { "@id": new URL("/blog/#blog", home).href },
+  });
+}
+---
+<script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")} />

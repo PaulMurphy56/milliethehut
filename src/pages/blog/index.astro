@@ -1,0 +1,156 @@
+---
+import { getCollection } from "astro:content";
+import PageLayout from "../../layouts/PageLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import BlogCard from "../../components/blog/BlogCard.astro";
+import "../../styles/blog.css";
+
+const posts = (await getCollection("blog")).sort((a, b) => a.data.order - b.data.order);
+const [featured, ...guides] = posts;
+const topics = ["Where to stay", "Local guides", "Staying at Millie"].map((category) => ({
+  category,
+  id: category.toLowerCase().replaceAll(" ", "-"),
+  posts: guides.filter(({ data }) => data.category === category),
+})).filter((topic) => topic.posts.length);
+const description = "Ideas for your stay near Presteigne, from walks and stargazing to where to stay for Hay Festival.";
+const canonicalUrl = new URL("/blog/", Astro.site).href;
+const ogImage = featured && new URL(featured.data.image, Astro.site).href;
+---
+
+<PageLayout
+  pageDetails={{ mainEntity: {
+    "@type": "Blog", "@id": canonicalUrl + "#blog", name: "Millie’s blog", url: canonicalUrl,
+    blogPost: posts.map(({ data }) => ({ "@id": new URL(data.slug + "/#article", canonicalUrl).href })),
+  } }}
+  title="Welsh Border Glamping and Local Guides | Millie The Hut" description={description} canonicalUrl={canonicalUrl} ogImage={ogImage}>
+  <section class="blog-hero" aria-labelledby="blog-title">
+    <Container>
+      <div class="blog-hero__grid">
+        <div class="blog-hero__intro">
+          <h1 id="blog-title">Millie’s blog</h1>
+          <p>Ideas for a few days on the Welsh border, from a walk on Offa’s Dyke to a weekend in Hay-on-Wye.</p>
+          {featured && (
+            <a class="blog-hero__featured" href={`/blog/${featured.data.slug}/`}>
+              <div>
+                <span class="blog-hero__label">Featured guide</span>
+                <span class="blog-hero__featured-title">{featured.data.title}</span>
+              </div>
+              <span class="blog-hero__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          )}
+        </div>
+        {featured && (
+          <img
+            class="blog-hero__image"
+            src={featured.data.image}
+            alt={featured.data.imageAlt}
+            width="840"
+            height="620"
+            fetchpriority="high"
+          />
+        )}
+      </div>
+    </Container>
+  </section>
+
+  <div class="blog-list">
+    <Container>
+      <nav class="blog-topics" aria-label="Browse guides by topic">
+        {topics.map((topic) => <a href={`#${topic.id}`}>{topic.category}</a>)}
+      </nav>
+      {topics.map((topic) => (
+        <section class="blog-topic" aria-labelledby={topic.id}>
+          <h2 id={topic.id} class="blog-section-title">{topic.category}</h2>
+          <div class="blog-grid">
+            {topic.posts.map((post) => <BlogCard post={post} />)}
+          </div>
+        </section>
+      ))}
+    </Container>
+  </div>
+</PageLayout>
+
+<style>
+  .blog-hero {
+    padding: clamp(5.5rem, 10vw, 8rem) 0 clamp(2rem, 5vw, 4rem);
+    background: var(--color-bg-white);
+  }
+
+  .blog-hero__grid {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .blog-hero__intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6.8vw, 5.3rem);
+    line-height: 1.04;
+    margin-bottom: var(--space-lg);
+  }
+
+  .blog-hero__intro > p {
+    max-width: 34ch;
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 2vw, 1.3125rem);
+    line-height: 1.6;
+  }
+
+  .blog-hero__image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-2xl);
+  }
+
+  .blog-hero__featured {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 27rem;
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .blog-hero__label {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+
+  .blog-hero__featured-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.5vw, 1.625rem);
+    line-height: 1.25;
+  }
+
+  .blog-hero__arrow {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-cta);
+    font-size: 1.25rem;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+
+  .blog-hero__featured:hover .blog-hero__arrow { background: var(--color-cta-hover); }
+
+  .blog-topics { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-bottom: var(--space-xl); }
+  .blog-topics a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .blog-topic + .blog-topic { margin-top: var(--section-padding); }
+  .blog-topic h2 { scroll-margin-top: 6rem; }
+  .blog-list { padding: var(--section-padding) 0; }
+
+  @media (min-width: 48rem) {
+    .blog-hero__grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); }
+  }
+</style>

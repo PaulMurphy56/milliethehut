@@ -1,0 +1,261 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import PageLayout from "../../layouts/PageLayout.astro";
+import Container from "../../components/ui/Container.astro";
+import BlogCard from "../../components/blog/BlogCard.astro";
+import "../../styles/blog.css";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  const postsBySlug = new Map(posts.map((post) => [post.data.slug, post]));
+
+  return posts.map((entry) => {
+    const { slug, related } = entry.data;
+    if (new Set(related).size !== related.length) {
+      throw new Error(`Guide "${slug}" lists a related guide more than once.`);
+    }
+
+    const suggestions = related.length ? related : posts
+      .filter(({ data }) => data.slug !== slug && data.category === entry.data.category)
+      .sort((a, b) => a.data.order - b.data.order)
+      .slice(0, 3)
+      .map(({ data }) => data.slug);
+    const relatedPosts = suggestions.map((relatedSlug) => {
+      if (relatedSlug === slug) {
+        throw new Error(`Guide "${slug}" lists itself as a related guide.`);
+      }
+
+      const post = postsBySlug.get(relatedSlug);
+      if (!post) {
+        throw new Error(`Guide "${slug}" lists unknown related guide "${relatedSlug}".`);
+      }
+
+      return post;
+    });
+
+    return { params: { slug }, props: { entry, related: relatedPosts } };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  related: CollectionEntry<"blog">[];
+}
+
+const { entry, related } = Astro.props;
+const post = entry.data;
+const { Content, headings } = await render(entry);
+const sections = headings.filter(({ depth }) => depth === 2);
+const canonicalUrl = new URL(`/blog/${post.slug}/`, Astro.site).href;
+const ogImage = new URL(post.image, Astro.site).href;
+---
+
+<PageLayout
+  title={`${post.title} | Millie The Hut`}
+  description={post.description}
+  canonicalUrl={canonicalUrl}
+  ogImage={ogImage}
+  article={{ headline: post.title, section: post.category }}
+  ogType="article"
+>
+  <article class="blog-article" aria-labelledby="post-title">
+    <header class="blog-article__header">
+      <Container>
+        <nav class="blog-article__back" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a>
+        </nav>
+        <div class="blog-article__intro">
+          <p class="blog-article__category">{post.category}</p>
+          <h1 id="post-title">{post.title}</h1>
+          <p class="blog-article__byline">By <a href="/your-hosts/">Millie The Hut</a></p>
+        </div>
+        <figure>
+          <img
+            class="blog-article__cover"
+            src={post.image}
+            alt={post.imageAlt}
+            width="1100"
+            height="490"
+            fetchpriority="high"
+          />
+          {post.imageCredit && (
+            <figcaption class="blog-article__credit">
+              Photo by <a href={post.imageCredit.source}>{post.imageCredit.author}</a> · <a href={post.imageCredit.licenceUrl}>{post.imageCredit.licence}</a>
+            </figcaption>
+          )}
+        </figure>
+      </Container>
+    </header>
+
+    <Container>
+      <div class="blog-article__grid">
+        <div class="blog-article__body">
+          <Content />
+        </div>
+        {sections.length > 1 && (
+          <nav class="blog-article__contents" aria-labelledby="contents-title">
+            <h2 id="contents-title">On this page</h2>
+            <ul>
+              {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </Container>
+  </article>
+
+  {related.length > 0 && (
+    <section class="blog-related" aria-labelledby="related-title">
+      <Container>
+        <h2 id="related-title" class="blog-section-title">Related guides</h2>
+        <div class="blog-grid">
+          {related.map((post) => <BlogCard post={post} />)}
+        </div>
+      </Container>
+    </section>
+  )}
+</PageLayout>
+
+<style>
+  .blog-article { background: var(--color-bg-white); }
+
+  .blog-article__header {
+    padding-top: clamp(5rem, 9vw, 7.5rem);
+  }
+
+  .blog-article__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-semibold);
+  }
+
+  .blog-article__back a:hover, .blog-article__byline a { text-decoration: underline; }
+  .blog-article__byline { margin-top: var(--space-md); font-size: .9375rem; color: var(--color-text-muted); }
+
+  .blog-article__intro {
+    max-width: 53rem;
+    margin: clamp(1.2rem, 3vw, 2.5rem) 0 clamp(1.35rem, 3vw, 2.5rem);
+  }
+
+  .blog-article__category {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+  }
+
+  .blog-article__intro h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.35rem, 5vw, 4.625rem);
+    line-height: 1.08;
+  }
+
+  .blog-article__cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-2xl);
+  }
+
+  .blog-article__credit {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    margin-top: var(--space-sm);
+  }
+
+  .blog-article__credit a { text-decoration: underline; text-underline-offset: 0.15em; }
+
+  .blog-article__grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4.75rem);
+    padding: clamp(2rem, 4vw, 3.5rem) 0 var(--section-padding);
+  }
+
+  .blog-article__body {
+    min-width: 0;
+    max-width: 69ch;
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+    line-height: 1.72;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+  }
+
+  .blog-article__body :global(p) { margin-top: 1em; }
+  .blog-article__body > :global(:first-child) { margin-top: 0; }
+  .blog-article__body :global(h2), .blog-article__body :global(h3) {
+    font-family: var(--font-display);
+    margin-top: 1.5em;
+    scroll-margin-top: 6rem;
+  }
+  .blog-article__body :global(h2) { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+  .blog-article__body :global(h3) { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+  .blog-article__body :global(ul), .blog-article__body :global(ol) {
+    margin-top: 1em;
+    padding-inline-start: 1.5em;
+    list-style: revert;
+  }
+  .blog-article__body :global(li + li) { margin-top: 0.45em; }
+  .blog-article__body :global(a) { color: var(--color-text); text-decoration: underline; text-underline-offset: 0.18em; }
+  .blog-article__body :global(a:hover) { text-decoration-thickness: 2px; }
+
+  .blog-article__body :global(.blog-photo-pair) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin-block: var(--space-xl);
+  }
+
+  .blog-article__body :global(.blog-photo-pair img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .blog-article__body :global(.blog-photo-pair figcaption) {
+    margin-top: var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 34rem) {
+    .blog-article__body :global(.blog-photo-pair) { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .blog-article__contents {
+    display: none;
+    align-self: start;
+    padding: var(--space-lg);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+
+  .blog-article__contents h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .blog-article__contents ul {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .blog-article__contents a { font-size: 0.9375rem; line-height: 1.45; display: block; }
+  .blog-article__contents a:hover { text-decoration: underline; }
+
+  .blog-related { padding: var(--section-padding) 0; }
+
+  @media (min-width: 56rem) {
+    .blog-article__cover { aspect-ratio: 9 / 4; }
+    .blog-article__grid { grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem); }
+    .blog-article__contents { display: block; position: sticky; top: 6rem; }
+  }
+</style>

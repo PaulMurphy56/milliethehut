@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 
 const siteSettingsCollection = await getCollection("siteSettings");
 const site = siteSettingsCollection[0]?.data;
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
 <div class="mobile-nav" id="mobile-nav" role="dialog" aria-label="Mobile navigation">
@@ -10,13 +11,18 @@ const site = siteSettingsCollection[0]?.data;
     <ul class="mobile-nav__list" role="list">
       {[
         { label: "Home", href: "/" },
+        { label: "The Hut", href: "/the-hut/" },
         { label: "Gallery", href: "/gallery/" },
         { label: "Local Area", href: "/location/" },
         { label: "Your Hosts", href: "/your-hosts/" },
         { label: "Contact", href: "/contact/" },
       ].map((item) => (
         <li class="mobile-nav__item">
-          <a href={item.href} class="mobile-nav__link">{item.label}</a>
+          <a
+            href={item.href}
+            class="mobile-nav__link"
+            aria-current={currentPath === item.href ? "page" : undefined}
+          >{item.label}</a>
         </li>
       ))}
     </ul>
@@ -41,14 +47,18 @@ const site = siteSettingsCollection[0]?.data;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: var(--space-5xl) var(--container-padding) var(--space-2xl);
+    padding: 5.25rem var(--container-padding) var(--space-xl);
     transform: translateX(100%);
-    transition: transform var(--duration-normal) var(--ease-out);
+    visibility: hidden;
+    transition: transform var(--duration-normal) var(--ease-out),
+                visibility 0s var(--duration-normal);
     overflow-y: auto;
   }
 
   .mobile-nav.is-open {
     transform: translateX(0);
+    visibility: visible;
+    transition-delay: 0s;
   }
 
   .mobile-nav__list {
@@ -58,10 +68,13 @@ const site = siteSettingsCollection[0]?.data;
   }
 
   .mobile-nav__link {
-    display: block;
-    padding: var(--space-md) 0;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-xs) 0;
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.2;
     font-weight: var(--weight-bold);
     color: var(--color-text);
     border-bottom: 1px solid var(--color-border-light);
@@ -72,11 +85,16 @@ const site = siteSettingsCollection[0]?.data;
     color: var(--color-primary);
   }
 
+  .mobile-nav__link[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
   .mobile-nav__footer {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    padding-top: var(--space-2xl);
+    padding-top: var(--space-lg);
   }
 
   .mobile-nav__cta {
@@ -103,6 +121,17 @@ const site = siteSettingsCollection[0]?.data;
     font-weight: var(--weight-medium);
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  @media (max-height: 43.75rem) {
+    .mobile-nav {
+      padding-top: 4.5rem;
+      padding-bottom: var(--space-md);
+    }
+
+    .mobile-nav__list {
+      gap: 0;
+    }
   }
 
   @media (min-width: 64rem) {

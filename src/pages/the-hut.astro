@@ -8,8 +8,11 @@ import { getCollection } from "astro:content";
 const allAmenities = await getCollection("amenities");
 const sortedAmenities = allAmenities.sort((a, b) => a.data.order - b.data.order);
 
-const allGallery = await getCollection("gallery");
-const sortedGallery = allGallery.sort((a, b) => a.data.order - b.data.order);
+const galleryPreview = [
+  { image: "/images/gallery/262939.avif", alt: "Double bed and window seat inside the hut" },
+  { image: "/images/gallery/262983.avif", alt: "Kitchen sink and worktop beneath the hut’s window" },
+  { image: "/images/gallery/262938.avif", alt: "Table laid for two beside the wood burner" },
+];
 
 const pageCollection = await getCollection("pageTheHut");
 const page = pageCollection[0]?.data;
@@ -39,6 +42,7 @@ const page = pageCollection[0]?.data;
           {page?.descriptionParagraphs?.map((para) => (
             <p>{para}</p>
           ))}
+          <p><a class="description__guide" href="/blog/whats-included-shepherds-hut-stay/">What’s provided and what to pack</a> &middot; <a class="description__guide" href="/blog/walks-from-millie-the-hut/">Walks from the hut</a></p>
           <Button href="/book/" size="lg">Check Availability</Button>
         </div>
         <aside class="description__details" data-reveal="fade">
@@ -85,24 +89,19 @@ const page = pageCollection[0]?.data;
   )}
 
   <!-- Gallery -->
-  {sortedGallery.length > 0 && (
-    <section class="section" aria-labelledby="gallery-heading">
-      <Container>
-        <SectionHeading
-          label="Photos"
-          title={page?.gallerySectionHeading ?? "Gallery"}
-          align="center"
-        />
-        <div class="photo-grid" data-reveal-stagger>
-          {sortedGallery.map((img) => (
-            <div class="photo-card" role="img" aria-label={img.data.alt}>
-              <span class="photo-card__label">{img.data.title}</span>
-            </div>
-          ))}
-        </div>
-      </Container>
-    </section>
-  )}
+  <section class="section" aria-label={page?.gallerySectionHeading ?? "Gallery"}>
+    <Container>
+      <SectionHeading title={page?.gallerySectionHeading ?? "Gallery"} align="center" />
+      <div class="photo-grid" data-reveal-stagger>
+        {galleryPreview.map(({ image, alt }) => (
+          <img class="photo-grid__image" src={image} alt={alt} width="480" height="360" loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <p class="photo-grid__link">
+        <a href="/gallery/">See more photos of the hut, Shack and meadow &rarr;</a>
+      </p>
+    </Container>
+  </section>
 
   <!-- CTA -->
   {(page?.ctaHeading || page?.ctaDescription) && (
@@ -167,6 +166,11 @@ const page = pageCollection[0]?.data;
 
   .description__title {
     margin-bottom: var(--space-lg);
+  }
+
+  .description__guide {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .description__text p {
@@ -244,25 +248,26 @@ const page = pageCollection[0]?.data;
 
   .photo-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--space-md);
   }
 
-  .photo-card {
+  .photo-grid__image {
+    width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
-    background: linear-gradient(135deg, var(--color-surface-alt) 0%, var(--color-surface) 100%);
-    border: 1px solid var(--color-border);
+    object-fit: cover;
     border-radius: var(--radius-xl);
-    display: flex;
-    align-items: flex-end;
-    padding: var(--space-md);
   }
 
-  .photo-card__label {
-    font-family: var(--font-serif);
-    font-size: var(--text-sm);
-    font-style: italic;
-    color: var(--color-text-muted);
+  .photo-grid__link {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+
+  .photo-grid__link a {
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .cta-banner {

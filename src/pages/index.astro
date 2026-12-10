@@ -1,6 +1,5 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
-import LocalBusinessSchema from "../components/schema/LocalBusinessSchema.astro";
 import Container from "../components/ui/Container.astro";
 import { getCollection } from "astro:content";
 
@@ -34,12 +33,18 @@ const hp = homepageCollection[0]?.data;
 ---
 
 <PageLayout
+  pageDetails={{ hasPart: {
+    "@type": "WebPageElement",
+    "@id": new URL("/#faq-heading", Astro.site).href,
+    name: hp?.faqHeading ?? "Frequently Asked Questions",
+    hasPart: sortedFaqs.map(({ data }) => ({
+      "@type": "Question", name: data.question,
+      acceptedAnswer: { "@type": "Answer", text: data.answer.replace(/<[^>]+>/g, "") },
+    })),
+  } }}
   title={hp?.metaTitle ?? "Millie The Hut | Shepherd's Hut Glamping in the Welsh Marches, Herefordshire"}
   description={hp?.metaDescription ?? "Escape to Millie The Hut — a beautifully appointed shepherd's hut nestled in the Welsh Marches near Presteigne. Luxury glamping for two with a wood burner, fire pit & stunning countryside views."}
 >
-  <Fragment slot="head">
-    <LocalBusinessSchema />
-  </Fragment>
 
   <h1 class="sr-only">Millie The Hut — Shepherd's Hut Glamping in the Welsh Marches</h1>
 
@@ -68,6 +73,7 @@ const hp = homepageCollection[0]?.data;
         <div class="intro__text" id="scroll-text">
           <p>{hp?.introParagraph ?? "Down a leafy lane, where steam trains once ran, across a Victorian railway bridge that takes you from Wales to England, you'll find a meadow where sheep graze, and a traditional-style Shepherds Hut and Shack. On sunny days, the meadow is bathed in light from dawn to dusk, and the gin-clear Hindwell Brook that bounds it flashes silver. Whatever the weather, after dark is a special time to be here, when the log burner in the hut, the firepit by the stream and the lamps and candles in the Shack cast a magical golden glow."}</p>
         </div>
+        <a class="intro__link" href="/the-hut/">Explore the hut and the Shack &rarr;</a>
       </div>
     </Container>
   </section>
@@ -244,6 +250,7 @@ const hp = homepageCollection[0]?.data;
             <p class="location__w3w-explain">{hp?.w3wDescription ?? "What3Words divides the world into 3m squares, each with a unique three-word address. Use it for accurate navigation directly to Millie The Hut."}</p>
           </div>
           <address class="location__address" set:html={(hp?.displayAddress ?? "Wegnall's Mill\nPresteigne\nPowys\nLD8 2LD").replace(/\n/g, '<br />')}></address>
+          <a class="location__guide" href="/blog/things-to-do-in-presteigne/">Things to do in Presteigne &rarr;</a>
         </div>
         <div class="location__map">
           <iframe
@@ -281,7 +288,7 @@ const hp = homepageCollection[0]?.data;
             </details>
             <details class="faq__item">
               <summary class="faq__question">Is there Wi-Fi at the shepherd's hut?</summary>
-              <p class="faq__answer">There is no Wi-Fi at Millie The Hut — and that's by design. This is a place to disconnect and recharge. Mobile signal varies by network but is generally available. We find most guests welcome the chance to switch off.</p>
+              <p class="faq__answer">There’s no guest Wi-Fi at Millie. Mobile reception varies by network, so download your directions before you set off.</p>
             </details>
             <details class="faq__item">
               <summary class="faq__question">Is parking available at the glamping site?</summary>
@@ -451,6 +458,15 @@ const hp = homepageCollection[0]?.data;
 
   .intro__text p.is-revealed {
     color: var(--color-text);
+  }
+
+  .intro__link,
+  .location__guide {
+    display: inline-block;
+    margin-top: var(--space-lg);
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .section--tight-top {

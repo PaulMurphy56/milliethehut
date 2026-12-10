@@ -87,12 +87,10 @@ const site = siteSettingsCollection[0]?.data;
                     <a href={`mailto:${site.email}`} class="contact-card__value">{site.email}</a>
                   </li>
                 )}
-                {site.addressLocality && (
-                  <li class="contact-card__item">
-                    <span class="contact-card__label">Location</span>
-                    <span class="contact-card__value">{site.addressLocality}, {site.addressRegion}</span>
-                  </li>
-                )}
+                <li class="contact-card__item">
+                  <span class="contact-card__label">Location</span>
+                  <span class="contact-card__value">Near Presteigne, on the Herefordshire–Powys border</span>
+                </li>
               </ul>
             </div>
           )}
@@ -124,6 +122,7 @@ const site = siteSettingsCollection[0]?.data;
             <h3 class="contact-card__title">{page?.bookingCardHeading ?? "Looking to book?"}</h3>
             <p class="contact-card__note">{page?.bookingCardText ?? "If you'd like to check availability or make a booking enquiry, head to our booking page."}</p>
             <a href="/book/" class="contact-card__book-link">Book Your Stay &rarr;</a>
+            <a href="/book/#availability" class="contact-card__short-notice">Check dates for a last-minute stay</a>
           </div>
         </aside>
       </div>
@@ -367,6 +366,14 @@ const site = siteSettingsCollection[0]?.data;
     font-weight: var(--weight-semibold);
     color: var(--color-primary);
     transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .contact-card__short-notice {
+    display: block;
+    margin-top: var(--space-sm);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .contact-card__book-link:hover {

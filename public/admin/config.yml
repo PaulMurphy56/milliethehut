@@ -22,6 +22,7 @@ collections:
           - { label: "Phone Number", name: "phone", widget: "string" }
           - { label: "Email Address", name: "email", widget: "string" }
           - { label: "Booking URL", name: "bookingUrl", widget: "string", required: false }
+          - { label: "Street Address", name: "streetAddress", widget: "string" }
           - { label: "Address (Town)", name: "addressLocality", widget: "string" }
           - { label: "County / Region", name: "addressRegion", widget: "string" }
           - { label: "Postcode", name: "addressPostalCode", widget: "string" }

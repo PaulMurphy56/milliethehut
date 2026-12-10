@@ -8,8 +8,11 @@ interface Props {
   innerPage?: boolean;
 }
 const { innerPage = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
+const isBlog = currentPath.startsWith("/blog/");
 
 const nav = [
+  { label: "The Hut",    href: "/the-hut/" },
   { label: "Gallery",    href: "/gallery/" },
   { label: "Local Area", href: "/location/" },
   { label: "Your Hosts", href: "/your-hosts/" },
@@ -17,7 +20,7 @@ const nav = [
 ];
 ---
 
-<header class="header" role="banner" id="site-header">
+<header class:list={["header", { "header--blog": isBlog }]} role="banner" id="site-header">
   <div class:list={["header__inner", { "header__inner--constrained": innerPage }]}>
     <nav class="header__nav" aria-label="Main navigation">
       <div class="header__nav-pill" id="nav-pill">
@@ -28,7 +31,11 @@ const nav = [
           <ul class="header__nav-list" role="list">
             {nav.map((item) => (
               <li>
-                <a href={item.href} class="header__nav-link">{item.label}</a>
+                <a
+                  href={item.href}
+                  class="header__nav-link"
+                  aria-current={currentPath === item.href ? "page" : undefined}
+                >{item.label}</a>
               </li>
             ))}
           </ul>
@@ -123,8 +130,10 @@ const nav = [
     color: var(--color-white);
     transition: opacity var(--duration-fast) var(--ease-out);
     letter-spacing: -0.03em;
+    white-space: nowrap;
   }
   .header__nav-link:hover { opacity: 0.7; }
+  .header__nav-link[aria-current] { text-underline-offset: 0.28em; text-decoration: underline; }
 
   .header__book-btn {
     display: inline-flex;
@@ -193,6 +202,13 @@ const nav = [
     padding: 15px var(--container-padding);
   }
 
+  @media (min-width: 64rem) and (max-width: 72rem) {
+    .header__right,
+    .header__nav-list {
+      gap: var(--space-lg);
+    }
+  }
+
   @media (min-width: 64rem) {
     .header__nav     { display: flex; }
     .header__menu-btn { display: none; }
@@ -206,6 +222,12 @@ const nav = [
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
+
+  .header.header--blog .header__nav-pill { background: #344b3f; }
+  .header--blog .header__menu-btn { border-radius: var(--radius-full); background: var(--color-bg); }
+  .header--blog .header__menu-icon,
+  .header--blog .header__menu-icon::before,
+  .header--blog .header__menu-icon::after { background: var(--color-black); }
 
   .header.is-scrolled .header__menu-icon,
   .header.is-scrolled .header__menu-icon::before,

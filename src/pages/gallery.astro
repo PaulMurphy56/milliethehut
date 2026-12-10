@@ -11,6 +11,9 @@ const sortedGallery = allGallery.sort((a, b) => a.data.order - b.data.order);
 ---
 
 <PageLayout
+  pageDetails={{ associatedMedia: sortedGallery.map(({ data }) => ({
+    "@type": "ImageObject", description: data.alt, contentUrl: new URL(data.image, Astro.site).href,
+  })) }}
   title={page?.metaTitle ?? "Gallery | Millie The Hut"}
   description={page?.metaDescription}
 >
@@ -37,7 +40,7 @@ const sortedGallery = allGallery.sort((a, b) => a.data.order - b.data.order);
         {sortedGallery.length > 0 ? (
           sortedGallery.map((img, i) => (
             <figure class="collage__item" data-reveal="fade">
-              <button class="collage__btn" type="button" aria-label={`View full image: ${img.data.title}`} data-lightbox-src={img.data.image} data-lightbox-alt={img.data.alt}>
+              <button class="collage__btn" type="button" aria-label={`View full image: ${img.data.title || img.data.alt}`} data-lightbox-src={img.data.image} data-lightbox-alt={img.data.alt}>
                 <img
                   src={img.data.image}
                   alt={img.data.alt}
@@ -93,7 +96,10 @@ const sortedGallery = allGallery.sort((a, b) => a.data.order - b.data.order);
       <div class="cta-banner__inner" data-reveal="slide-up">
         <h2 class="cta-banner__title">{page?.ctaHeading ?? "Like what you see?"}</h2>
         <p class="cta-banner__desc">{page?.ctaDescription ?? "Book your stay at Millie The Hut and experience it for yourself."}</p>
-        <a href="/book/" class="cta-banner__btn">Book Your Stay &rarr;</a>
+        <div class="cta-banner__actions">
+          <a href="/book/" class="cta-banner__btn">Book Your Stay &rarr;</a>
+          <a href="/the-hut/" class="cta-banner__details">See the hut’s facilities</a>
+        </div>
       </div>
     </Container>
   </section>
@@ -262,6 +268,19 @@ const sortedGallery = allGallery.sort((a, b) => a.data.order - b.data.order);
     margin-bottom: var(--space-2xl);
     font-family: var(--font-serif);
     font-style: italic;
+  }
+
+  .cta-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md) var(--space-lg);
+  }
+
+  .cta-banner__details {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .cta-banner__btn {

@@ -1,0 +1,103 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { post: { data: post } } = Astro.props;
+---
+
+<article class="blog-card">
+  <a class="blog-card__link" href={`/blog/${post.slug}/`} aria-labelledby={`title-${post.slug}`}>
+    <div class="blog-card__photo">
+      <img src={post.image} alt={post.imageAlt} width="640" height="400" loading="lazy" decoding="async" />
+    </div>
+    <div class="blog-card__content">
+      <p class="blog-card__category">{post.category}</p>
+      <h3 id={`title-${post.slug}`}>{post.title}</h3>
+      <p class="blog-card__description">{post.description}</p>
+      <span class="blog-card__arrow" aria-hidden="true">&rarr;</span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .blog-card {
+    min-width: 0;
+  }
+
+  .blog-card__link {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    background: var(--color-bg-white);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border-light);
+    transition: box-shadow var(--duration-normal) var(--ease-out);
+  }
+
+  .blog-card__photo {
+    overflow: hidden;
+    border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
+    background: var(--color-surface);
+  }
+
+  .blog-card__photo img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .blog-card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(1.15rem, 2vw, 1.6rem);
+  }
+
+  .blog-card__category {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    margin-bottom: var(--space-sm);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.1vw, 1.625rem);
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+
+  .blog-card__description {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    letter-spacing: normal;
+    margin: 0.65rem 0 var(--space-md);
+  }
+
+  .blog-card__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    margin-top: auto;
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-size: 1.1rem;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+
+  .blog-card__link:hover, .blog-card__link:focus-visible { box-shadow: var(--shadow-md); }
+  .blog-card__link:hover .blog-card__arrow, .blog-card__link:focus-visible .blog-card__arrow { background: var(--color-cta); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .blog-card__link:hover img { transform: scale(1.035); }
+  }
+</style>

@@ -10,6 +10,7 @@ const siteSettings = defineCollection({
     phone: z.string(),
     email: z.string(),
     bookingUrl: z.string(),
+    streetAddress: z.string(),
     addressLocality: z.string(),
     addressRegion: z.string(),
     addressPostalCode: z.string(),
@@ -53,6 +54,28 @@ const gallery = defineCollection({
     alt: z.string(),
     image: z.string(),
     order: z.number(),
+  }),
+});
+
+const blogSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+const blog = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/data/blog" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    slug: blogSlug,
+    category: z.enum(["Staying at Millie", "Local guides", "Where to stay"]),
+    image: z.string(),
+    imageAlt: z.string(),
+    imageCredit: z.object({
+      author: z.string(),
+      source: z.string().url(),
+      licence: z.string(),
+      licenceUrl: z.string().url(),
+    }).optional(),
+    order: z.number().int().positive(),
+    related: z.array(blogSlug).max(3).default([]),
   }),
 });
 
@@ -209,6 +232,7 @@ export const collections = {
   siteSettings,
   homepageSettings,
   gallery,
+  blog,
   testimonials,
   amenities,
   faqs,

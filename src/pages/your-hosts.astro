@@ -34,6 +34,7 @@ import Container from "../components/ui/Container.astro";
     <Container>
       <div class="cta-banner__inner" data-reveal="slide-up">
         <h2 class="cta-banner__title">We'd love to host you</h2>
+        <p class="cta-banner__guide">For your arrival, see <a href="/blog/whats-included-shepherds-hut-stay/">what to pack and how check-in works</a>.</p>
         <a href="/book/" class="cta-banner__btn">Book Your Stay &rarr;</a>
       </div>
     </Container>
@@ -124,6 +125,15 @@ import Container from "../components/ui/Container.astro";
     color: var(--color-text-inverse);
     margin-bottom: var(--space-2xl);
     letter-spacing: var(--tracking-tight);
+  }
+
+  .cta-banner__guide {
+    margin-bottom: var(--space-lg);
+  }
+
+  .cta-banner__guide a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .cta-banner__btn {

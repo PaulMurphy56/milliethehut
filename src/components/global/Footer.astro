@@ -12,19 +12,17 @@ const site = siteSettingsCollection[0]?.data;
       <div class="footer__brand">
         <span class="footer__logo">{site?.name}</span>
         {site?.tagline && <p class="footer__tagline">{site.tagline}</p>}
-        {site?.addressLocality && (
-          <p class="footer__address">
-            {site.addressLocality}, {site.addressRegion}
-          </p>
-        )}
+        <p class="footer__address">Near Presteigne, on the Herefordshire–Powys border</p>
       </div>
 
       <div class="footer__col">
         <h3 class="footer__heading">Explore</h3>
         <ul class="footer__links" role="list">
           <li><a href="/">Home</a></li>
+          <li><a href="/the-hut/">The Hut</a></li>
           <li><a href="/gallery/">Gallery</a></li>
           <li><a href="/location/">Local Area</a></li>
+          <li><a href="/blog/">Blog</a></li>
           <li><a href="/contact/">Contact</a></li>
         </ul>
       </div>
