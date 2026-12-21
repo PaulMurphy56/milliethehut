@@ -9,7 +9,7 @@ interface Props {
 }
 const { innerPage = false } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
-const isBlog = currentPath.startsWith("/blog/");
+const isBlog = currentPath.startsWith("/blog/") && currentPath !== "/blog/";
 
 const nav = [
   { label: "The Hut",    href: "/the-hut/" },

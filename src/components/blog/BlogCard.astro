@@ -3,9 +3,10 @@ import type { CollectionEntry } from "astro:content";
 
 interface Props {
   post: CollectionEntry<"blog">;
+  showCategory?: boolean;
 }
 
-const { post: { data: post } } = Astro.props;
+const { post: { data: post }, showCategory = true } = Astro.props;
 ---
 
 <article class="blog-card">
@@ -14,7 +15,7 @@ const { post: { data: post } } = Astro.props;
       <img src={post.image} alt={post.imageAlt} width="640" height="400" loading="lazy" decoding="async" />
     </div>
     <div class="blog-card__content">
-      <p class="blog-card__category">{post.category}</p>
+      {showCategory && <p class="blog-card__category">{post.category}</p>}
       <h3 id={`title-${post.slug}`}>{post.title}</h3>
       <p class="blog-card__description">{post.description}</p>
       <span class="blog-card__arrow" aria-hidden="true">&rarr;</span>
@@ -34,7 +35,7 @@ const { post: { data: post } } = Astro.props;
     background: var(--color-bg-white);
     border-radius: var(--radius-xl);
     border: 1px solid var(--color-border-light);
-    transition: box-shadow var(--duration-normal) var(--ease-out);
+    transition: border-color var(--duration-fast) var(--ease-out);
   }
 
   .blog-card__photo {
@@ -94,7 +95,7 @@ const { post: { data: post } } = Astro.props;
     transition: background var(--duration-fast) var(--ease-out);
   }
 
-  .blog-card__link:hover, .blog-card__link:focus-visible { box-shadow: var(--shadow-md); }
+  .blog-card__link:hover, .blog-card__link:focus-visible { border-color: var(--color-primary); }
   .blog-card__link:hover .blog-card__arrow, .blog-card__link:focus-visible .blog-card__arrow { background: var(--color-cta); }
 
   @media (prefers-reduced-motion: no-preference) {

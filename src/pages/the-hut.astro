@@ -1,8 +1,6 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
 import Container from "../components/ui/Container.astro";
-import Button from "../components/ui/Button.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
 import { getCollection } from "astro:content";
 
 const allAmenities = await getCollection("amenities");
@@ -22,65 +20,72 @@ const page = pageCollection[0]?.data;
   title={page?.metaTitle ?? "The Hut | Millie The Hut"}
   description={page?.metaDescription}
 >
-  <!-- Page Header -->
-  <section class="page-header">
+  <!-- Inner Hero -->
+  <section class="inner-hero">
     <Container>
-      <div class="page-header__content" data-reveal="slide-up">
-        {page?.pageEyebrow && <p class="page-header__eyebrow">{page.pageEyebrow}</p>}
-        <h1 class="page-header__title">{page?.pageTitle ?? "The Hut"}</h1>
-        {page?.pageDescription && <p class="page-header__desc">{page.pageDescription}</p>}
-      </div>
-    </Container>
-  </section>
-
-  <!-- Description -->
-  <section class="section">
-    <Container>
-      <div class="description-grid">
-        <div class="description__text" data-reveal="slide-up">
-          {page?.descriptionHeading && <h2 class="description__title">{page.descriptionHeading}</h2>}
-          {page?.descriptionParagraphs?.map((para) => (
-            <p>{para}</p>
-          ))}
-          <p><a class="description__guide" href="/blog/whats-included-shepherds-hut-stay/">What’s provided and what to pack</a> &middot; <a class="description__guide" href="/blog/walks-from-millie-the-hut/">Walks from the hut</a></p>
-          <Button href="/book/" size="lg">Check Availability</Button>
+      <div class="inner-hero__grid">
+        <div class="inner-hero__text">
+          <h1 class="inner-hero__title">{page?.pageTitle ?? "Meet Millie"}</h1>
+          {page?.pageDescription && <p class="inner-hero__subtitle">{page.pageDescription}</p>}
+          <a href="/book/" class="btn">Check Availability <span class="btn__arrow">&rarr;</span></a>
         </div>
-        <aside class="description__details" data-reveal="fade">
-          {page?.atAGlance && page.atAGlance.length > 0 && (
-            <div class="detail-card">
-              <h3 class="detail-card__title">At a Glance</h3>
-              <ul class="detail-card__list" role="list">
-                {page.atAGlance.map((item) => <li>{item}</li>)}
-              </ul>
-            </div>
-          )}
-          {page?.nearby && page.nearby.length > 0 && (
-            <div class="detail-card">
-              <h3 class="detail-card__title">Nearby</h3>
-              <ul class="detail-card__list" role="list">
-                {page.nearby.map((item) => <li>{item}</li>)}
-              </ul>
-            </div>
-          )}
-        </aside>
+        <div class="inner-hero__image">
+          <figure class="inner-hero__figure">
+            <img src="/images/gallery/262933.avif" alt="Millie and the open-sided Shack in a meadow edged by trees" class="inner-hero__img" loading="eager" decoding="async" />
+            <figcaption class="section-img__caption">Millie and the Shack</figcaption>
+          </figure>
+        </div>
       </div>
     </Container>
   </section>
 
-  <!-- Amenities grid -->
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       THE HUT
+       ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="content-section" aria-labelledby="description-heading">
+    <Container>
+      <h2 class="content-section__heading" id="description-heading">{page?.descriptionHeading ?? "Built for two. Made for memory."}</h2>
+
+      <div class="subsection" data-reveal="slide-up">
+        <div class="subsection__prose">
+          {page?.descriptionParagraphs?.map((para) => <p>{para}</p>)}
+          <p>Before you arrive, read <a href="/blog/whats-included-shepherds-hut-stay/">what’s provided and what to pack</a>, or pick one of the <a href="/blog/walks-from-millie-the-hut/">walks from the hut</a>.</p>
+        </div>
+      </div>
+
+      <div class="activity-grid" data-reveal="slide-up">
+        {page?.atAGlance && page.atAGlance.length > 0 && (
+          <div class="activity-card">
+            <h3 class="activity-card__title">At a Glance</h3>
+            <ul class="attraction-list">
+              {page.atAGlance.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+        {page?.nearby && page.nearby.length > 0 && (
+          <div class="activity-card">
+            <h3 class="activity-card__title">Nearby</h3>
+            <ul class="attraction-list">
+              {page.nearby.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Container>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       AMENITIES
+       ═══════════════════════════════════════════════════════════════════════════ -->
   {sortedAmenities.length > 0 && (
-    <section class="section section--surface" aria-labelledby="amenities-heading">
+    <section class="content-section content-section--alt" aria-labelledby="amenities-heading">
       <Container>
-        <SectionHeading
-          label="Amenities"
-          title={page?.amenitiesSectionHeading ?? "What's included"}
-          align="center"
-        />
-        <div class="amenities-full-grid" data-reveal-stagger>
+        <h2 class="content-section__heading" id="amenities-heading">{page?.amenitiesSectionHeading ?? "What's included"}</h2>
+        <div class="activity-grid activity-grid--three" data-reveal="slide-up">
           {sortedAmenities.map((amenity) => (
-            <div class="amenity-full-card">
-              <h3 class="amenity-full-card__title">{amenity.data.title}</h3>
-              <p class="amenity-full-card__desc">{amenity.data.description}</p>
+            <div class="activity-card">
+              <h3 class="activity-card__title">{amenity.data.title}</h3>
+              <p class="activity-card__desc">{amenity.data.description}</p>
             </div>
           ))}
         </div>
@@ -88,164 +93,252 @@ const page = pageCollection[0]?.data;
     </section>
   )}
 
-  <!-- Gallery -->
-  <section class="section" aria-label={page?.gallerySectionHeading ?? "Gallery"}>
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       GALLERY
+       ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="content-section" aria-labelledby="gallery-heading">
     <Container>
-      <SectionHeading title={page?.gallerySectionHeading ?? "Gallery"} align="center" />
-      <div class="photo-grid" data-reveal-stagger>
+      <h2 class="content-section__heading" id="gallery-heading">{page?.gallerySectionHeading ?? "See inside Millie"}</h2>
+      <div class="photo-grid" data-reveal="fade">
         {galleryPreview.map(({ image, alt }) => (
           <img class="photo-grid__image" src={image} alt={alt} width="480" height="360" loading="lazy" decoding="async" />
         ))}
       </div>
-      <p class="photo-grid__link">
-        <a href="/gallery/">See more photos of the hut, Shack and meadow &rarr;</a>
-      </p>
+      <div class="photo-grid__cta">
+        <a href="/gallery/" class="btn">View All <span class="btn__arrow">&rarr;</span></a>
+      </div>
     </Container>
   </section>
 
   <!-- CTA -->
-  {(page?.ctaHeading || page?.ctaDescription) && (
-    <section class="cta-banner">
-      <Container>
-        <div class="cta-banner__inner" data-reveal="slide-up">
-          {page.ctaHeading && <h2 class="cta-banner__title">{page.ctaHeading}</h2>}
-          {page.ctaDescription && <p class="cta-banner__desc">{page.ctaDescription}</p>}
-          <div class="cta-banner__actions">
-            <Button href="/book/" size="lg">Book Your Stay</Button>
-            <Button href="/location/" variant="outline" size="lg">Explore the Area</Button>
-          </div>
-        </div>
-      </Container>
-    </section>
-  )}
+  <section class="cta-banner">
+    <Container>
+      <div class="cta-banner__inner" data-reveal="slide-up">
+        <h2 class="cta-banner__title">{page?.ctaHeading ?? "Sounds like your kind of place?"}</h2>
+        <p class="cta-banner__desc">{page?.ctaDescription ?? "Book your stay at Millie The Hut or get in touch to ask a question."}</p>
+        <a href="/book/" class="cta-banner__btn">Book Your Stay &rarr;</a>
+      </div>
+    </Container>
+  </section>
 </PageLayout>
 
 <style>
-  .page-header {
-    background: var(--color-surface);
+  /* ─── Inner Hero ─── */
+  .inner-hero {
     padding: var(--space-5xl) 0 var(--section-padding);
+    background: var(--color-bg-white);
   }
 
-  .page-header__eyebrow {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-primary);
-    margin-bottom: var(--space-sm);
-    max-width: none;
-  }
-
-  .page-header__title {
-    margin-bottom: var(--space-md);
-  }
-
-  .page-header__desc {
-    font-size: var(--text-xl);
-    color: var(--color-text-muted);
-    max-width: 52ch;
-    font-style: italic;
-    font-family: var(--font-serif);
-    line-height: var(--leading-relaxed);
-  }
-
-  .section {
-    padding: var(--section-padding) 0;
-  }
-
-  .section--surface {
-    background: var(--color-surface);
-  }
-
-  .description-grid {
+  .inner-hero__grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-3xl);
-    align-items: start;
+    gap: var(--space-2xl);
+    align-items: center;
   }
 
-  .description__title {
+  .inner-hero__title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 70px);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.1;
     margin-bottom: var(--space-lg);
   }
 
-  .description__guide {
+  .inner-hero__subtitle {
+    font-family: var(--font-sans);
+    font-size: clamp(18px, 2.5vw, 25px);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    max-width: 40ch;
+    letter-spacing: var(--tracking-tight);
+    margin-bottom: var(--space-xl);
+  }
+
+  .inner-hero__figure {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+
+  .inner-hero__img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-xl);
+    object-fit: cover;
+    display: block;
+  }
+
+  .section-img__caption {
+    position: absolute;
+    bottom: var(--space-md);
+    right: var(--space-md);
+    background: rgba(0, 0, 0, 0.52);
+    color: #fff;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-sm);
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    .inner-hero__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3xl);
+    }
+  }
+
+  /* ─── Button (matches homepage) ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 2rem;
+    background: var(--color-cta);
+    color: var(--color-black);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: var(--weight-bold);
+    border-radius: var(--radius-btn);
+    transition: transform var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .btn__arrow {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .btn:hover .btn__arrow {
+    transform: translateX(4px);
+  }
+
+  /* ─── Content Sections ─── */
+  .content-section {
+    padding: var(--section-padding) 0;
+  }
+
+  .content-section--alt {
+    background: var(--color-surface);
+  }
+
+  .content-section__heading {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 50px);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    margin-bottom: var(--space-3xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .subsection {
+    margin-bottom: var(--space-3xl);
+  }
+
+  .subsection__prose p {
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 1.5vw, 18px);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-lg);
+    max-width: 65ch;
+  }
+
+  .subsection__prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .subsection__prose a {
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
 
-  .description__text p {
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-lg);
-    line-height: var(--leading-relaxed);
-    max-width: 52ch;
-  }
-
-  .detail-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-xl);
-    padding: var(--space-xl);
-    margin-bottom: var(--space-md);
-  }
-
-  .detail-card__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--color-primary);
-    margin-bottom: var(--space-md);
-  }
-
-  .detail-card__list {
+  /* ─── Lists ─── */
+  .attraction-list {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
   }
 
-  .detail-card__list li {
-    font-size: var(--text-sm);
+  .attraction-list li {
+    font-family: var(--font-sans);
+    font-size: clamp(14px, 1.3vw, 16px);
+    line-height: var(--leading-relaxed);
     color: var(--color-text-muted);
-    padding-left: var(--space-md);
+    padding-left: var(--space-lg);
     position: relative;
   }
 
-  .detail-card__list li::before {
-    content: "✓";
+  .attraction-list li::before {
+    content: "";
     position: absolute;
     left: 0;
-    color: var(--color-accent);
-    font-weight: var(--weight-bold);
+    top: 0.65em;
+    width: 6px;
+    height: 6px;
+    background: var(--color-primary);
+    border-radius: var(--radius-full);
   }
 
-  .amenities-full-grid {
+  /* ─── Cards ─── */
+  .activity-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: var(--space-md);
   }
 
-  .amenity-full-card {
+  .activity-card {
     padding: var(--space-xl);
-    background: var(--color-bg);
-    border-radius: var(--radius-lg);
+    background: var(--color-bg-white);
     border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-xl);
+    transition: border-color var(--duration-fast) var(--ease-out);
   }
 
-  .amenity-full-card__title {
-    font-size: var(--text-base);
+  .activity-card:hover {
+    border-color: var(--color-primary);
+  }
+
+  .activity-card__title {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2vw, 22px);
     font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
     margin-bottom: var(--space-sm);
-    font-family: var(--font-sans);
   }
 
-  .amenity-full-card__desc {
-    font-size: var(--text-sm);
+  .activity-card__desc {
+    font-family: var(--font-sans);
+    font-size: clamp(14px, 1.3vw, 16px);
     color: var(--color-text-muted);
     line-height: var(--leading-relaxed);
     max-width: none;
   }
 
+  @media (min-width: 48rem) {
+    .activity-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .activity-grid--three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ─── Photo Grid ─── */
   .photo-grid {
     display: grid;
     gap: var(--space-md);
@@ -259,17 +352,18 @@ const page = pageCollection[0]?.data;
     border-radius: var(--radius-xl);
   }
 
-  .photo-grid__link {
-    margin-top: var(--space-xl);
+  .photo-grid__cta {
+    margin-top: var(--space-2xl);
     text-align: center;
   }
 
-  .photo-grid__link a {
-    font-weight: var(--weight-semibold);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
+  @media (min-width: 48rem) {
+    .photo-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
+  /* ─── CTA Banner ─── */
   .cta-banner {
     background: var(--color-text);
     color: var(--color-text-inverse);
@@ -281,8 +375,11 @@ const page = pageCollection[0]?.data;
   }
 
   .cta-banner__title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 50px);
     color: var(--color-text-inverse);
     margin-bottom: var(--space-md);
+    letter-spacing: var(--tracking-tight);
   }
 
   .cta-banner__desc {
@@ -294,34 +391,24 @@ const page = pageCollection[0]?.data;
     font-style: italic;
   }
 
-  .cta-banner__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    justify-content: center;
+  .cta-banner__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: var(--space-md) var(--space-2xl);
+    background: var(--color-cta);
+    color: var(--color-black);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: var(--weight-bold);
+    border-radius: var(--radius-full);
+    transition: transform var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    letter-spacing: var(--tracking-tight);
   }
 
-  .cta-banner__actions :global(.btn--outline) {
-    border-color: rgba(250, 247, 242, 0.4);
-    color: var(--color-text-inverse);
-  }
-
-  .cta-banner__actions :global(.btn--outline:hover) {
-    border-color: var(--color-text-inverse);
-  }
-
-  @media (min-width: 48rem) {
-    .photo-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .description-grid {
-      grid-template-columns: 1.3fr 1fr;
-    }
-    .amenities-full-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .cta-banner__btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   }
 </style>
